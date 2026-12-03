@@ -3,6 +3,7 @@ import { Item, GildedRose } from '@/gilded-rose';
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED = 'Conjured Mana Cake';
 
 function updateOnce(name: string, sellIn: number, quality: number): Item {
   const [item] = new GildedRose([new Item(name, sellIn, quality)]).updateQuality();
@@ -90,6 +91,25 @@ describe('Gilded Rose', () => {
     it('never go above 50 quality', () => {
       expect(updateOnce(BACKSTAGE_PASSES, 5, 49).quality).toBe(50);
       expect(updateOnce(BACKSTAGE_PASSES, 10, 50).quality).toBe(50);
+    });
+  });
+
+  describe('Conjured items', () => {
+    it('lose 2 quality per day, twice as fast as normal items', () => {
+      expect(updateOnce(CONJURED, 3, 6)).toMatchObject({ sellIn: 2, quality: 4 });
+    });
+
+    it('lose 4 quality per day once the sell-by date has passed', () => {
+      expect(updateOnce(CONJURED, 0, 10)).toMatchObject({ sellIn: -1, quality: 6 });
+    });
+
+    it('never have a negative quality', () => {
+      expect(updateOnce(CONJURED, 5, 1).quality).toBe(0);
+      expect(updateOnce(CONJURED, 0, 3).quality).toBe(0);
+    });
+
+    it('are recognised by the "Conjured" prefix, whatever the product', () => {
+      expect(updateOnce('Conjured Elixir of the Mongoose', 5, 10).quality).toBe(8);
     });
   });
 });

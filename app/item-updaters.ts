@@ -3,6 +3,7 @@ import type { Item } from './gilded-rose';
 export const AGED_BRIE = 'Aged Brie';
 export const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 export const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+export const CONJURED_PREFIX = 'Conjured';
 
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
@@ -38,6 +39,9 @@ function degradingBy(dailyLoss: number): ItemUpdater {
 
 const updateNormalItem = degradingBy(1);
 
+/** Conjured items degrade twice as fast as normal items. */
+const updateConjuredItem = degradingBy(2);
+
 const updateAgedBrie: ItemUpdater = (item) => {
   item.sellIn -= 1;
   increaseQuality(item, isExpired(item) ? 2 : 1);
@@ -68,5 +72,12 @@ const UPDATERS_BY_NAME = new Map<string, ItemUpdater>([
 ]);
 
 export function updaterFor(item: Item): ItemUpdater {
-  return UPDATERS_BY_NAME.get(item.name) ?? updateNormalItem;
+  const updater = UPDATERS_BY_NAME.get(item.name);
+  if (updater) {
+    return updater;
+  }
+  if (item.name.startsWith(CONJURED_PREFIX)) {
+    return updateConjuredItem;
+  }
+  return updateNormalItem;
 }
