@@ -1,0 +1,9 @@
+{
+  "testRunner": "jest",
+  "checkers": ["typescript"],
+  "tsconfigFile": "tsconfig.json",
+  "mutate": ["app/**/*.ts"],
+  "jest": { "configFile": "jest.config.ts" },
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": { "high": 90, "low": 80, "break": 80 }
+}
